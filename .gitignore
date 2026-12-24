@@ -39,3 +39,9 @@ venv.bak/
 .idea/
 *.swp
 *.swo
+
+# Propios de cada equipo
+.venv/
+.clave-local
+prueba*.sqlite3*
+db.sqlite3-*
