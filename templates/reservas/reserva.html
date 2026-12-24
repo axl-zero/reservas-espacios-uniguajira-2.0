@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block titulo %}Reserva de {{ reserva.espacio.nombre }}{% endblock %}
+{% block contenido %}
+<div class="titulo"><div><h1>{{ reserva.espacio.nombre }}</h1><p>{{ reserva.fecha_hora_inicio|date:"l j \d\e F \d\e Y"|lower|capfirst }}, {{ reserva.horario }}</p></div>{% include 'reservas/_estado.html' %}</div>
+<div class="dos-columnas">
+  <section class="hoja">
+    <dl class="datos">
+      <dt>Solicitante</dt><dd>{{ reserva.usuario.get_full_name|default:reserva.usuario.username }}{% if user.is_staff and reserva.usuario.email %}<br><a href="mailto:{{ reserva.usuario.email }}">{{ reserva.usuario.email }}</a>{% endif %}</dd>
+      <dt>Ubicación</dt><dd>{{ reserva.espacio.ubicacion }}</dd>
+      <dt>Motivo</dt><dd>{{ reserva.detalle.motivo|default:"Sin motivo"|linebreaksbr }}</dd>
+      {% if reserva.detalle.asistentes %}<dt>Asistentes</dt><dd>{{ reserva.detalle.asistentes }} de {{ reserva.espacio.capacidad }}</dd>{% endif %}
+      {% with servicios=reserva.servicios_adicionales.all %}{% if servicios %}<dt>Servicios</dt><dd>{{ servicios|join:", " }}</dd>{% endif %}{% endwith %}
+      <dt>Solicitada</dt><dd>{{ reserva.creada_en|date:"j \d\e F, H:i"|lower }}</dd>
+      {% if reserva.detalle.atendida_en %}<dt>Respondida</dt><dd>{{ reserva.detalle.atendida_en|date:"j \d\e F, H:i"|lower }}{% if reserva.detalle.atendida_por %}, por {{ reserva.detalle.atendida_por.get_full_name|default:reserva.detalle.atendida_por.username }}{% endif %}</dd>{% endif %}
+      {% if reserva.detalle.observaciones_admin %}<dt>Respuesta</dt><dd>{{ reserva.detalle.observaciones_admin|linebreaksbr }}</dd>{% endif %}
+    </dl>
+  </section>
+  <section class="hoja acciones-reserva">
+    {% if user.is_staff and reserva.estado == 'PENDIENTE' %}
+      <h2>Responder</h2>
+      {% if reserva.vencida %}<p class="veredicto veredicto--no">Ese horario ya pasó sin respuesta.</p>
+      {% elif choque %}<p class="veredicto veredicto--no">El espacio ya está reservado {{ choque.horario }}. No se puede aprobar.</p>
+      {% elif rivales %}<p class="veredicto">{{ rivales }} {{ rivales|pluralize:"solicitud más pide,solicitudes más piden" }} parte de este horario.</p>{% endif %}
+      <form method="post" action="{% url 'decidir_reserva' reserva.pk %}">{% csrf_token %}
+        <div class="campo"><label for="obs">Respuesta para el solicitante</label><textarea id="obs" name="observaciones" rows="3" maxlength="1000"></textarea><div class="ayuda">Opcional.</div></div>
+        <p class="acciones">{% if not choque and not reserva.vencida %}<button class="boton boton--principal" name="decision" value="aprobar">Aprobar</button>{% endif %} <button class="boton boton--peligro" name="decision" value="rechazar">Rechazar</button></p>
+      </form>
+    {% elif reserva.vencida %}<p>Nadie respondió antes de la hora pedida.</p>
+    {% elif reserva.estado == 'PENDIENTE' %}<p>Un administrador debe responder. Verás aquí su respuesta.</p>{% endif %}
+    {% if puede_editar or puede_cancelar or puede_eliminar %}
+    <div class="acciones">
+      {% if puede_editar %}<a class="boton" href="{% url 'editar_reserva' reserva.pk %}">Cambiar datos</a>{% endif %}
+      {% if puede_cancelar %}<form method="post" action="{% url 'cancelar_reserva' reserva.pk %}" data-confirmar="¿Cancelar esta reserva? El horario quedará libre para otras personas." data-boton="Cancelar reserva">{% csrf_token %}<button class="boton boton--peligro">Cancelar reserva</button></form>{% endif %}
+      {% if puede_eliminar %}<form method="post" action="{% url 'eliminar_reserva' reserva.pk %}" data-confirmar="¿Eliminar esta reserva? También desaparecerá del reporte y no se puede recuperar." data-boton="Eliminar">{% csrf_token %}<button class="boton boton--peligro">Eliminar</button></form>{% endif %}
+    </div>
+    {% endif %}
+    <p><a href="{% url 'agenda' %}?fecha={{ reserva.fecha_hora_inicio|date:'Y-m-d' }}">Ver la agenda de ese día</a></p>
+  </section>
+</div>
+{% endblock %}

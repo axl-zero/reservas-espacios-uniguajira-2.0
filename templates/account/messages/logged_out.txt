@@ -1,0 +1,1 @@
+{# Vacío a propósito: la página que se abre ya muestra el resultado. #}

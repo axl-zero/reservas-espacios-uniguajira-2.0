@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ espacio.nombre }}{% endblock %}
+{% block contenido %}
+<div class="titulo">
+  <div><h1>{{ espacio.nombre }}</h1><p>{{ espacio.tipo_espacio }}, {{ espacio.ubicacion }}. {{ espacio.capacidad }} {{ espacio.capacidad|pluralize:"persona,personas" }}. {% if espacio.requiere_aprobacion %}Cada reserva necesita aprobación.{% else %}Las reservas se aprueban al momento.{% endif %}</p></div>
+  {% if user.is_staff %}<div class="acciones"><a class="boton" href="{% url 'editar_espacio' espacio.pk %}">Editar</a>
+    {% if not usada %}<form method="post" action="{% url 'eliminar_espacio' espacio.pk %}" data-confirmar="¿Eliminar {{ espacio.nombre }}? No se puede recuperar." data-boton="Eliminar">{% csrf_token %}<button class="boton boton--peligro">Eliminar</button></form>{% endif %}</div>{% endif %}
+</div>
+{% if not espacio.activo %}<p class="mensaje mensaje--warning">Está desactivado: nadie puede reservarlo hasta que lo actives.</p>{% endif %}
+<div class="dias">
+  <a class="boton" href="?fecha={{ anterior|date:'Y-m-d' }}">Semana anterior</a>
+  {% if fecha != hoy %}<a class="boton" href="{% url 'espacio' espacio.pk %}">Desde hoy</a>{% endif %}
+  <a class="boton" href="?fecha={{ siguiente|date:'Y-m-d' }}">Semana siguiente</a>
+</div>
+{% include 'reservas/_tablero.html' %}{% include 'reservas/_leyenda.html' %}
+{% endblock %}

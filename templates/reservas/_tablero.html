@@ -1,0 +1,22 @@
+<div class="tablero" style="--desde:{{ tablero.desde }};--horas:{{ tablero.cuantas }}">
+  <div class="tablero__horas" aria-hidden="true"><span></span><div>{% for h in tablero.horas %}<i>{{ h }}</i>{% endfor %}</div></div>
+  {% for fila in tablero.filas %}
+  <section class="fila"{% if fila.nueva %} data-nueva="{{ fila.nueva }}"{% endif %}>
+    <div class="fila__nombre">
+      <h2>{% if fila.url %}<a href="{{ fila.url }}">{{ fila.titulo }}</a>{% else %}{{ fila.titulo }}{% endif %}</h2>
+      <p>{{ fila.detalle }}</p>
+      {% if fila.nueva %}<a class="fila__reservar" href="{{ fila.nueva }}" aria-label="Reservar: {{ fila.titulo }}">Reservar</a>{% endif %}
+    </div>
+    <ol class="pista">
+      {% for i, f in fila.cerrado %}<li class="cerrado" aria-hidden="true" style="--i:{{ i }};--f:{{ f }}"></li>{% endfor %}
+      {% for b in fila.bloques %}
+      <li class="bloque bloque--{{ b.estado }}{% if b.propia %} bloque--propia{% endif %}" style="--i:{{ b.desde }};--f:{{ b.hasta }}" title="{{ b.texto }} {{ b.horario }}">
+        {% if b.url %}<a href="{{ b.url }}"><strong>{{ b.corto }}</strong> <span>{{ b.texto }}</span></a>{% else %}<strong>{{ b.corto }}</strong> <span>{{ b.texto }}</span>{% endif %}
+      </li>
+      {% empty %}<li class="libre">Libre todo el día</li>
+      {% endfor %}
+      {% if fila.ahora %}<li class="ahora" aria-hidden="true" style="--i:{{ fila.ahora }}"></li>{% endif %}
+    </ol>
+  </section>
+  {% endfor %}
+</div>

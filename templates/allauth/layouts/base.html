@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{# Las páginas de django-allauth que no tienen plantilla propia toman este aspecto. #}
+{% block titulo %}{% block head_title %}Tu cuenta{% endblock %}{% endblock %}
+{% block contenido %}<div class="hoja hoja--angosta cuenta-allauth">{% block content %}{% endblock %}</div>{% endblock %}

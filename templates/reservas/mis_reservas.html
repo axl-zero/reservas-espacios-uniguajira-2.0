@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block titulo %}Mis reservas{% endblock %}
+{% block contenido %}
+<div class="titulo"><h1>Mis reservas</h1></div>
+{% if proximas %}<ul class="lista">{% for reserva in proximas %}{% include 'reservas/_fila_reserva.html' %}{% endfor %}</ul>
+{% else %}<div class="vacio"><h2>No tienes reservas próximas</h2><p>Busca un horario libre y pide el espacio.</p><a class="boton boton--principal" href="{% url 'disponibilidad' %}">Ver disponibilidad</a></div>{% endif %}
+{% if pagina.object_list %}<h2>Anteriores, rechazadas y canceladas</h2>
+<ul class="lista lista--apagada">{% for reserva in pagina %}{% include 'reservas/_fila_reserva.html' %}{% endfor %}</ul>{% include 'reservas/_paginas.html' %}{% endif %}
+{% endblock %}

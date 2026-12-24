@@ -1,0 +1,1 @@
+<span class="estado estado--{{ reserva.estado|lower }}">{% if reserva.vencida %}Sin respuesta{% else %}{{ reserva.get_estado_display }}{% endif %}</span>

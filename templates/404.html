@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block titulo %}Esta página no existe{% endblock %}
+{% block contenido %}<div class="vacio"><h1>Esta página no existe</h1><p>Puede que la reserva o el espacio se hayan eliminado.</p><a class="boton boton--principal" href="{% url 'inicio' %}">Ir a la agenda</a></div>{% endblock %}

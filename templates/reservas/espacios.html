@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}Espacios{% endblock %}
+{% block contenido %}
+<div class="titulo"><h1>Espacios</h1>{% if user.is_staff %}<a class="boton boton--principal" href="{% url 'crear_espacio' %}">Agregar espacio</a>{% endif %}</div>
+{% regroup espacios by tipo_espacio as grupos %}
+{% for grupo in grupos %}
+<section><h2>{{ grupo.grouper }}</h2>
+  <ul class="lista">{% for e in grupo.list %}
+    <li{% if not e.activo %} class="apagado"{% endif %}><div><h3><a href="{% url 'espacio' e.pk %}">{{ e.nombre }}</a></h3><p>{{ e.ubicacion }}. {{ e.capacidad }} {{ e.capacidad|pluralize:"persona,personas" }}, de {{ e.hora_apertura|time:"H:i" }} a {{ e.hora_cierre|time:"H:i" }}.</p></div>
+      <span class="nota">{% if not e.activo %}Desactivado{% elif e.requiere_aprobacion %}Requiere aprobación{% else %}Aprobación inmediata{% endif %}</span></li>{% endfor %}</ul></section>
+{% empty %}<div class="vacio"><h2>Todavía no hay espacios</h2><p>{% if user.is_staff %}Agrega el primero para que se pueda reservar.{% else %}Un administrador debe agregarlos.{% endif %}</p></div>
+{% endfor %}
+{% endblock %}
