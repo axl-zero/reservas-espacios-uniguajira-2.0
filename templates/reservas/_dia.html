@@ -1,0 +1,4 @@
+{% if libre %}<p class="veredicto veredicto--si">Libre en ese horario.{% if espacio.requiere_aprobacion and not user.is_staff %} Un administrador debe aprobarla.{% else %} Quedará aprobada al momento.{% endif %}</p>
+{% elif problema %}<p class="veredicto veredicto--no">{{ problema }}</p>
+{% else %}<p class="veredicto">Elige la hora de inicio y de fin.</p>{% endif %}
+{% include 'reservas/_tablero.html' %}

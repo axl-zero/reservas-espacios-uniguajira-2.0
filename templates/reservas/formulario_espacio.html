@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}{% if espacio %}Editar {{ espacio.nombre }}{% else %}Agregar espacio{% endif %}{% endblock %}
+{% block contenido %}
+<div class="titulo"><h1>{% if espacio %}Editar {{ espacio.nombre }}{% else %}Agregar espacio{% endif %}</h1></div>
+<form class="hoja formulario" method="post">{% csrf_token %}{{ form.non_field_errors }}
+  {{ form.nombre.as_field_group }}
+  <div class="dos">{{ form.tipo_espacio.as_field_group }}{{ form.tipo_nuevo.as_field_group }}</div>
+  {{ form.ubicacion.as_field_group }}
+  <div class="tres">{{ form.capacidad.as_field_group }}{{ form.hora_apertura.as_field_group }}{{ form.hora_cierre.as_field_group }}</div>
+  {{ form.requiere_aprobacion.as_field_group }}{{ form.activo.as_field_group }}
+  <p class="acciones"><button class="boton boton--principal">Guardar espacio</button> <a class="boton" href="{% if espacio %}{% url 'espacio' espacio.pk %}{% else %}{% url 'espacios' %}{% endif %}">Volver sin guardar</a></p>
+</form>
+{% endblock %}

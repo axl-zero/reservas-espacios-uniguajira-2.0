@@ -1,0 +1,7 @@
+<li>
+  <time class="fecha" datetime="{{ reserva.fecha_hora_inicio|date:'c' }}"><b>{{ reserva.fecha_hora_inicio|date:"j" }}</b>{{ reserva.fecha_hora_inicio|date:"M"|lower }}</time>
+  <div><h3><a href="{% url 'reserva' reserva.pk %}">{{ reserva.espacio.nombre }}</a></h3>
+    <p>{{ reserva.fecha_hora_inicio|date:"l"|capfirst }} {{ reserva.horario }}{% if con_solicitante %}. {{ reserva.usuario.get_full_name|default:reserva.usuario.username }}{% endif %}</p>
+    {% if reserva.detalle.observaciones_admin and not con_solicitante %}<p class="respuesta">{{ reserva.detalle.observaciones_admin }}</p>{% endif %}</div>
+  {% include 'reservas/_estado.html' %}
+</li>

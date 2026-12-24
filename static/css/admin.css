@@ -1,0 +1,7 @@
+/* El panel de Django con los colores del sitio. El panel ya usa variables: basta con cambiarlas. */
+:root { --primary: #01616c; --secondary: #01363d; --accent: #fec15b; --header-bg: #01363d; --header-link-color: #fff; --breadcrumbs-bg: #01616c; --button-bg: #01616c; --button-hover-bg: #01363d; --default-button-bg: #01363d; --link-fg: #01616c; --link-hover-color: #01363d; --selected-row: #fff3dc; }
+.estado { padding: 2px 10px; border-radius: 12px; font-weight: 600; white-space: nowrap; }
+.estado--pendiente { background: #ffdc9c; color: #5a3600; }
+.estado--aprobada { background: #d4ebee; color: #014b54; }
+.estado--rechazada { background: #fbe9e5; color: #8d2e1e; }
+.estado--cancelada { background: #e6ecee; color: #3d545b; }

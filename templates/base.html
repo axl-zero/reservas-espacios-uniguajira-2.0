@@ -1,0 +1,51 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Reservas de espacios{% endblock %} | Uniguajira</title>
+  <link rel="preload" href="{% static 'fuentes/asap.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+  <link rel="icon" href="{% static 'icono.svg' %}">
+  <script src="{% static 'js/reservas.js' %}" defer></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabecera">
+  <a class="marca" href="{% url 'inicio' %}"><strong>Reservas</strong> <span>Universidad de La Guajira</span></a>
+  {% if user.is_authenticated %}
+  <nav aria-label="Principal">
+    {% with ruta=request.resolver_match.url_name %}
+    <a href="{% url 'agenda' %}"{% if ruta == 'agenda' or ruta == 'inicio' %} aria-current="page"{% endif %}>Agenda</a>
+    <a href="{% url 'disponibilidad' %}"{% if ruta == 'disponibilidad' %} aria-current="page"{% endif %}>Disponibilidad</a>
+    <a href="{% url 'espacios' %}"{% if 'espacio' in ruta %} aria-current="page"{% endif %}>Espacios</a>
+    <a href="{% url 'mis_reservas' %}"{% if ruta == 'mis_reservas' %} aria-current="page"{% endif %}>Mis reservas</a>
+    {% if user.is_staff %}
+    <a href="{% url 'solicitudes' %}"{% if ruta == 'solicitudes' %} aria-current="page"{% endif %}>Solicitudes{% if solicitudes_pendientes %} <b class="cuenta" aria-label="{{ solicitudes_pendientes }} sin responder">{{ solicitudes_pendientes }}</b>{% endif %}</a>
+    <a href="{% url 'reporte' %}"{% if ruta == 'reporte' %} aria-current="page"{% endif %}>Reporte</a>
+    {% endif %}
+    {% endwith %}
+  </nav>
+  <a class="boton boton--sol" href="{% url 'crear_reserva' %}">Reservar</a>
+  <details class="menu">
+    <summary><span>{{ user.get_short_name|default:user.username }}</span></summary>
+    <div>
+      <p>{{ user.get_full_name|default:user.username }}<br><small>{{ user.is_staff|yesno:'Administrador,Solicitante' }}</small></p>
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administración de Django</a>{% endif %}
+      <a href="{% url 'account_change_password' %}">Cambiar contraseña</a>
+      <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button type="submit">Salir</button></form>
+    </div>
+  </details>
+  {% else %}
+  <div class="cabecera__entrada">
+    <a href="{% url 'account_login' %}">Entrar</a>
+    <a class="boton boton--sol" href="{% url 'account_signup' %}">Crear cuenta</a>
+  </div>
+  {% endif %}
+</header>
+<main id="contenido">
+  {% if messages %}<div class="mensajes" role="status">{% for m in messages %}<p class="mensaje mensaje--{{ m.level_tag }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+  {% block contenido %}{% endblock %}
+</main>
+</body>
+</html>

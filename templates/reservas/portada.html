@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<section class="portada">
+  <div>
+    <h1>Mira qué espacio está libre y resérvalo</h1>
+    <div><p>Salones, laboratorios y auditorios de la universidad en un solo tablero. El sistema no deja que dos reservas se crucen.</p>
+    <p class="acciones"><a class="boton boton--principal" href="{% url 'account_signup' %}">Crear cuenta</a> <a class="boton" href="{% url 'account_login' %}">Entrar</a></p></div>
+  </div>
+  <figure>
+    {% include 'reservas/_tablero.html' %}
+    <figcaption>Ejemplo de un día. {% include 'reservas/_leyenda.html' %}</figcaption>
+  </figure>
+</section>
+{% endblock %}

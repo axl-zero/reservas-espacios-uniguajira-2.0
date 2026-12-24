@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block titulo %}{% if reserva %}Cambiar reserva{% else %}Nueva reserva{% endif %}{% endblock %}
+{% block contenido %}
+<div class="titulo"><h1>{% if reserva %}Cambiar reserva{% else %}Nueva reserva{% endif %}</h1></div>
+<form class="hoja formulario formulario--reserva" method="post" data-dia="{% url 'dia_espacio' 0 %}"{% if reserva %} data-excluir="{{ reserva.pk }}"{% endif %}>
+  {% csrf_token %}{{ form.non_field_errors }}
+  <div class="formulario">
+  {% if form.usuario %}{{ form.usuario.as_field_group }}{% endif %}
+  {{ form.espacio.as_field_group }}
+  <div class="tres">{{ form.fecha.as_field_group }}{{ form.hora_inicio.as_field_group }}{{ form.hora_fin.as_field_group }}</div>
+  <div class="dia" id="dia" aria-live="polite" hidden></div>
+  </div>
+  <div class="formulario">
+  {{ form.motivo.as_field_group }}{{ form.asistentes.as_field_group }}
+  {% if form.servicios %}{{ form.servicios.as_field_group }}{% endif %}
+  <p class="acciones"><button class="boton boton--principal">{% if reserva %}Guardar cambios{% elif user.is_staff %}Reservar{% else %}Enviar solicitud{% endif %}</button>
+    <a class="boton" href="{% if reserva %}{% url 'reserva' reserva.pk %}{% else %}{% url 'agenda' %}{% endif %}">Volver sin guardar</a></p>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}Solicitudes{% endblock %}
+{% block contenido %}
+<div class="titulo"><h1>Solicitudes</h1>
+  <form class="buscar" method="get"><input type="hidden" name="estado" value="{{ estado }}"><label class="solo-lector" for="buscar">Buscar por persona, espacio o motivo</label>
+    <input type="search" id="buscar" name="buscar" value="{{ buscar }}" placeholder="Persona, espacio o motivo"><button class="boton">Buscar</button></form></div>
+<nav class="pestanas" aria-label="Estado">
+  {% for valor, nombre in estados %}<a href="?estado={{ valor }}"{% if estado == valor %} aria-current="page"{% endif %}>{{ nombre }}s</a>{% endfor %}
+  <a href="?estado=todas"{% if estado == 'todas' %} aria-current="page"{% endif %}>Todas</a>
+</nav>
+{% if not pagina.object_list %}
+<div class="vacio"><h2>{% if buscar %}Nada coincide con «{{ buscar }}»{% elif estado == 'PENDIENTE' %}No hay solicitudes por responder{% else %}No hay reservas en este estado{% endif %}</h2></div>
+{% elif estado == 'PENDIENTE' %}
+<ul class="lista">
+  {% for reserva in pagina %}
+  <li class="solicitud">
+    <time class="fecha" datetime="{{ reserva.fecha_hora_inicio|date:'c' }}"><b>{{ reserva.fecha_hora_inicio|date:"j" }}</b>{{ reserva.fecha_hora_inicio|date:"M"|lower }}</time>
+    <div>
+      <h3><a href="{% url 'reserva' reserva.pk %}">{{ reserva.espacio.nombre }}</a></h3>
+      <p>{{ reserva.fecha_hora_inicio|date:"l"|capfirst }} {{ reserva.horario }}. {{ reserva.usuario.get_full_name|default:reserva.usuario.username }}{% if reserva.detalle.asistentes %}, {{ reserva.detalle.asistentes }} {{ reserva.detalle.asistentes|pluralize:"persona,personas" }}{% endif %}.</p>
+      {% if reserva.detalle.motivo %}<p class="motivo">{{ reserva.detalle.motivo|truncatechars:180 }}</p>{% endif %}
+      {% if reserva.vencida %}<p class="veredicto veredicto--no">Ese horario ya pasó sin respuesta.</p>
+      {% elif reserva.choque %}<p class="veredicto veredicto--no">Choca con una reserva aprobada {{ reserva.choque.horario }}.</p>
+      {% elif reserva.rivales %}<p class="veredicto">{{ reserva.rivales }} {{ reserva.rivales|pluralize:"solicitud más pide,solicitudes más piden" }} parte de este horario.</p>{% endif %}
+    </div>
+    <form method="post" action="{% url 'decidir_reserva' reserva.pk %}">{% csrf_token %}<input type="hidden" name="volver" value="solicitudes">
+      {% if not reserva.choque and not reserva.vencida %}<button class="boton boton--principal" name="decision" value="aprobar" aria-label="Aprobar la solicitud de {{ reserva.espacio.nombre }}">Aprobar</button>{% endif %}
+      <details><summary class="boton">Rechazar</summary>
+        <div class="campo"><label for="obs-{{ reserva.pk }}">Respuesta para el solicitante</label><textarea id="obs-{{ reserva.pk }}" name="observaciones" rows="2" maxlength="1000"></textarea></div>
+        <button class="boton boton--peligro" name="decision" value="rechazar">Rechazar solicitud</button></details>
+    </form>
+  </li>
+  {% endfor %}
+</ul>{% include 'reservas/_paginas.html' %}
+{% else %}<ul class="lista">{% for reserva in pagina %}{% include 'reservas/_fila_reserva.html' with con_solicitante=True %}{% endfor %}</ul>{% include 'reservas/_paginas.html' %}{% endif %}
+{% endblock %}

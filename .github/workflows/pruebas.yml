@@ -1,0 +1,49 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12', '3.14']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -r requirements.txt ruff==0.17.8
+      - name: Estilo del código
+        run: ruff check . && ruff format --check .
+      - name: Configuración y migraciones
+        run: python manage.py check && python manage.py makemigrations --check --dry-run
+      - name: Pruebas
+        run: python -W error::DeprecationWarning -W error::RuntimeWarning manage.py test
+      - name: Los pasos del README funcionan
+        run: |
+          python manage.py migrate --verbosity 0
+          python manage.py datos_de_ejemplo > /dev/null
+          python manage.py runserver --noreload 8000 &
+          curl --silent --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/ | grep --quiet 'Mira qué espacio está libre'
+      - name: Modo publicado
+        env:
+          DEBUG: '0'
+          SECRET_KEY: solo-para-esta-prueba-no-es-una-clave-real-0123456789
+          ALLOWED_HOSTS: example.com
+        run: python manage.py collectstatic --no-input --verbosity 0 && python manage.py check --deploy --fail-level ERROR
