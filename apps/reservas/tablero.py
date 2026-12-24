@@ -94,7 +94,7 @@ def elegido(inicio, fin):
     """El horario que alguien está escribiendo en el formulario, para verlo junto a las demás reservas."""
     inicio, fin = timezone.localtime(inicio), timezone.localtime(fin)
     corto = f'{corta(inicio)} a {corta(fin)}'
-    return Bloque(css(en_horas(inicio)), css(en_horas(fin)), f'de {corto}', corto, 'Tu elección', 'elegido')
+    return Bloque(css(en_horas(inicio)), css(en_horas(fin)), f'de {corto}', corto, 'Elegido', 'elegido')
 
 
 def _fila(espacio, fecha, reservas, persona, limites, titulo, detalle, url=''):
